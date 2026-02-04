@@ -1,0 +1,18 @@
+[DIAGNOSTIC START]
+JAVA_HOME: C:\Program Files\Microsoft\jdk-11.0.29.7-hotspot
+Testing Path: C:\Users\palepall\OneDrive - Nokia\Backup_25.6\apache-maven-3.9.9-bin\apache-maven-3.9.9\bin\mvn.cmd
+Path exists: True
+
+--- Test 1: shell=True ---
+Return Code: 0
+STDOUT: 
+STDERR: 
+
+--- Test 2: powershell -Command ---
+
+--- Test 3: Simple batch capture ---
+Return Code: 0
+STDOUT: HELLO FROM BATCH
+
+STDERR: ERROR FROM BATCH 
+

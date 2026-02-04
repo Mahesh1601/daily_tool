@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orchestrator Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: false, theme: 'dark' });</script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Orchestrator Pro</h1>
+            <p class="subtitle">Distributed Workflow Engine & Analytics</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-button active" onclick="showTab('dags')">Control Center</button>
+            <button class="tab-button" onclick="showTab('runs')">Execution Flow</button>
+            <button class="tab-button" onclick="showTab('tasks')">Task Analysis</button>
+            <a href="/servers" class="tab-button" style="text-decoration: none; display: flex; align-items: center;">
+                🖥️ Infrastructure
+            </a>
+        </nav>
+
+        <!-- DAGs Tab -->
+        <div id="dags-tab" class="tab-content active">
+            <div class="section-header">
+                <h2>Registered DAGs</h2>
+                <button onclick="refreshDAGs()" class="btn btn-primary">🔄 Sync Registry</button>
+            </div>
+            <div id="dags-list" class="grid">
+                <p class="loading">Fetching workflow registry...</p>
+            </div>
+        </div>
+
+        <!-- DAG Runs Tab -->
+        <div id="runs-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Recent Orchestrations</h2>
+                <div class="filters">
+                    <select id="state-filter" onchange="filterRuns()">
+                        <option value="">All States</option>
+                        <option value="running">Running</option>
+                        <option value="success">Success</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                    <button onclick="refreshRuns()" class="btn btn-secondary">🔄 Refresh</button>
+                </div>
+            </div>
+            <div id="runs-list" class="table-container">
+                <p class="loading">Loading execution history...</p>
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Task Contextual View</h2>
+                <div style="display: flex; gap: 0.5rem; width: 100%; max-width: 500px;">
+                    <input type="text" id="run-id-input" placeholder="Enter Orchestration Run ID" class="input">
+                    <button onclick="loadTasksForRun()" class="btn btn-primary">Analyze</button>
+                </div>
+            </div>
+            <div id="tasks-list" class="table-container">
+                <p class="info">Provide a Run ID to visualize operation stages</p>
+            </div>
+
+            <div id="flow-container" class="card" style="margin-top: 2rem; display: none;">
+                <h3>Workflow Flow Visualization</h3>
+                <div id="flow-graph" class="mermaid"
+                    style="background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem; min-height: 200px;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for Task Logs -->
+        <div id="logs-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div style="display: flex; flex-direction: column;">
+                        <h3 id="modal-title">Operational Logs</h3>
+                        <div id="live-toggle-container"
+                            style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+                            <input type="checkbox" id="live-logs-toggle" onchange="toggleLiveLogs()"
+                                style="width: auto;">
+                            <span style="font-size: 0.8rem; color: #8b949e;">Live Updates</span>
+                            <span id="polling-indicator" class="live-indicator"
+                                style="display: none; width: 6px; height: 6px; margin: 0;"></span>
+                        </div>
+                    </div>
+                    <button onclick="closeLogsModal()" class="btn btn-secondary"
+                        style="border-radius: 50%; width: 40px; height: 40px; padding: 0;">✕</button>
+                </div>
+                <div id="logs-content" class="logs-container">
+                    <p class="loading">Retrieving stream...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

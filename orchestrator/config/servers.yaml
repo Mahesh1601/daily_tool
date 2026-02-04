@@ -1,0 +1,22 @@
+email:
+  from_address: maheshkumarreddy.palepalli.ext@nokia.com
+  password: maheSh918283
+  recipients:
+  - maheshkumarreddy.palepalli.ext@nokia.com
+  smtp_host: 10.130.128.30
+  smtp_port: 25
+servers:
+  Classic:
+    description: ''
+    hostname: 100.76.22.22
+    password: CpTime@2512
+    port: 22
+    tags: []
+    username: root
+  small:
+    description: ''
+    hostname: 100.76.52.103
+    password: Nokia@2025
+    port: 22
+    tags: []
+    username: root

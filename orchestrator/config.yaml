@@ -1,0 +1,64 @@
+# Orchestrator Configuration
+
+# Database
+database:
+  url: "sqlite:///orchestrator.db"
+  echo: false
+
+# Scheduler
+scheduler:
+  timezone: "UTC"
+  max_parallel_dags: 50
+  dag_directory: "./dags"
+  catchup_by_default: false
+  scan_interval_seconds: 30
+
+# Executor
+executor:
+  type: "thread_pool"  # Options: thread_pool, process_pool
+  max_workers: 4
+  queue_size: 100
+
+# Web Server
+webserver:
+  host: "0.0.0.0"
+  port: 8080
+  reload: false
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+
+# Email Notifications
+email:
+  enabled: false
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
+  smtp_user: ""
+  smtp_password: ""
+  from_address: "orchestrator@example.com"
+  use_tls: true
+
+# Slack Notifications
+slack:
+  enabled: false
+  webhook_url: ""
+  channel: "#orchestrator-alerts"
+
+# TestNG Configuration
+testng:
+  default_maven_command: "mvn test"
+  default_timeout_seconds: 3600
+  report_directory: "./testng-reports"
+  
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_directory: "./logs"
+
+# Retry Defaults
+retry:
+  default_retries: 3
+  default_retry_delay_seconds: 60
+  exponential_backoff: true
+  max_retry_delay_seconds: 600

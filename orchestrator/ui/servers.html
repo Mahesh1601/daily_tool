@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Management - Orchestrator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Colors */
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --accent-blue: #3b82f6;
+            --accent-blue-glow: rgba(59, 130, 246, 0.5);
+            --accent-emerald: #10b981;
+            --accent-emerald-glow: rgba(16, 185, 129, 0.5);
+            --accent-red: #ef4444;
+            --accent-red-glow: rgba(239, 68, 68, 0.5);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+
+            /* Shadows & Blur */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --glass-blur: blur(12px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1.25rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.75rem;
+            background: linear-gradient(to right, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .header .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .header .nav-links a:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            padding: 0.5rem 3rem;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab.active {
+            color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -0.5rem;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-blue);
+            border-radius: 3px 3px 0 0;
+            box-shadow: 0 -2px 10px var(--accent-blue-glow);
+        }
+
+        /* Content */
+        .content {
+            padding: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: grid;
+            gap: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card h2 {
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Buttons */
+        button,
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Server Item */
+        .server-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-emerald);
+        }
+
+        .server-item h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.4rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        .server-item p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Checkbox List */
+        .checkbox-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--accent-blue);
+        }
+
+        .checkbox-item input {
+            width: 1.2rem;
+            height: 1.2rem;
+            margin-right: 0.75rem;
+            accent-color: var(--accent-blue);
+        }
+
+        /* Execution Sections */
+        .execution-section {
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .execution-section.active {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.03);
+            box-shadow: inset 0 0 20px rgba(59, 130, 246, 0.05);
+        }
+
+        .execution-section.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(0.8);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Badges & Status */
+        .status-badge {
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-running {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 0 10px var(--accent-blue-glow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-failed {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* History */
+        .history-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.25rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .history-item:hover {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.03);
+            transform: translateX(6px);
+        }
+
+        /* Modal */
+        .modal {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-body {
+            padding: 1.5rem 2rem;
+        }
+
+        .task-list-item {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--accent-red);
+            color: #fca5a5;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent-emerald);
+            color: #6ee7b7;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo">
+            <h1>🚀 Orchestrator Pro</h1>
+        </div>
+        <nav class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/servers" class="active"
+                style="background: rgba(59, 130, 246, 0.1); color: var(--accent-blue);">Servers</a>
+        </nav>
+    </header>
+
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('servers', event)">📡 Infrastructure</div>
+        <div class="tab" onclick="showTab('execute', event)">⚡ Command Center</div>
+        <div class="tab" onclick="showTab('history', event)">📊 Analytics</div>
+    </div>
+
+    <div class="content">
+        <!-- Infrastructure Tab -->
+        <div id="infrastructure-tab" class="tab-content active">
+            <div class="card">
+                <h2>🛠️ Provision New Instance</h2>
+                <form id="addServerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Instance Name *</label>
+                            <input type="text" id="serverName" required placeholder="e.g., prod_node_01">
+                        </div>
+                        <div class="form-group">
+                            <label>Hostname / IP Address *</label>
+                            <input type="text" id="serverHost" required placeholder="192.168.1.100">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>SSH Username *</label>
+                            <input type="text" id="serverUser" required placeholder="ubuntu/root">
+                        </div>
+                        <div class="form-group">
+                            <label>SSH Port</label>
+                            <input type="number" id="serverPort" value="22">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Private Key Path (.pem / .key)</label>
+                            <input type="text" id="serverKey" placeholder="C:\\path\\to\\key.pem">
+                        </div>
+                        <div class="form-group">
+                            <label>SSH Password (Secondary)</label>
+                            <input type="password" id="serverPassword" placeholder="Optional if key provided">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Service Description</label>
+                        <textarea id="serverDesc" rows="2"
+                            placeholder="Briefly describe the server's role..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">✨ Add to Inventory</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>🛰️ Registered Inventory</h2>
+                <div id="serversList"
+                    style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+                    <!-- Dynamic Server Items -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Command Center Tab -->
+        <div id="execute-tab" class="tab-content">
+            <div class="card">
+                <h2>🎯 Target Inventory</h2>
+                <div id="serverCheckboxes" class="checkbox-list"></div>
+            </div>
+
+            <!-- Linux Commands Execution -->
+            <div class="execution-section active">
+                <div class="section-header">
+                    <div class="section-title">⚡ Shell Execution</div>
+                    <label class="checkbox-item" style="padding: 0.5rem 1rem; margin: 0;">
+                        <input type="checkbox" id="enableCommands" checked onchange="toggleSection('commands')"> Enable
+                    </label>
+                </div>
+                <div id="commands-section">
+                    <p style="color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.9rem;">
+                        Terminal commands will be executed sequentially via SSH. Default system diagnostic commands are
+                        provided below - modify or replace them as needed.
+                    </p>
+                    <div class="form-group">
+                        <textarea id="commands" rows="6" placeholder="hostname&#10;uptime&#10;df -h&#10;docker ps"
+                            style="font-family: 'Courier New', monospace; background: #000; border-color: #334155; opacity: 0.9;">hostname
+uptime
+df -h
+free -m
+ws.sh -ih
+ws.sh -v
+ws.sh -ha status
+ws.sh -resourceCheck</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Python Execution -->
+            <div class="execution-section">
+                <div class="section-header">
+                    <div class="section-title">🐍 Python Runtime</div>
+                    <label class="checkbox-item" style="padding: 0.5rem 1rem; margin: 0;">
+                        <input type="checkbox" id="enablePython" onchange="toggleSection('python')"> Enable
+                    </label>
+                </div>
+                <div id="python-section" class="disabled">
+                    <div class="form-group">
+                        <label>Execution Method</label>
+                        <select id="pythonMethod" onchange="togglePythonMethod()">
+                            <option value="remote">Execute Remote Script (SSH)</option>
+                            <option value="local">Upload & Run Content</option>
+                            <option value="orchestrator">Execute on Orchestrator (Local)</option>
+                        </select>
+                    </div>
+
+                    <div id="python-remote">
+                        <div class="form-group">
+                            <label>Script Absolute Path</label>
+                            <input type="text" id="pythonScriptPath" placeholder="/usr/local/bin/deploy.py">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Interpreter</label>
+                                <input type="text" id="pythonInterpreter" value="python3">
+                            </div>
+                            <div class="form-group">
+                                <label>Working Directory</label>
+                                <input type="text" id="pythonWorkDir" placeholder="/tmp">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="python-orchestrator" style="display: none;">
+                        <div class="form-group">
+                            <label>Orchestrator Script Path (Windows)</label>
+                            <input type="text" id="pythonOrchestratorPath"
+                                value="C:\Daily_Mail_Automation\Python_AT_Script.py">
+                            <small style="color: var(--text-secondary);">Script will be executed locally on the
+                                Orchestrator server.</small>
+                        </div>
+                    </div>
+
+                    <div id="python-local" style="display: none;">
+                        <div class="form-group">
+                            <label>Script Logic (Python)</label>
+                            <textarea id="pythonScriptContent" rows="6"
+                                placeholder="import os&#10;print(os.uname())"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Remote Destination</label>
+                            <input type="text" id="pythonDestPath" value="/tmp/adhoc_task.py">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Argument Parameters</label>
+                        <input type="text" id="pythonArgs" placeholder="--verbose --dry-run">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Options -->
+            <div class="card" style="border-top: 4px solid var(--accent-blue);">
+                <h2>🔔 Deployment Notifications</h2>
+                <div class="form-group">
+                    <label class="checkbox-item">
+                        <input type="checkbox" id="sendEmail"> Dispatch Email Report
+                    </label>
+                </div>
+                <div id="emailOptions" style="display: none;">
+                    <div class="form-group">
+                        <label>Recipients (Comma separated)</label>
+                        <input type="text" id="emailRecipients" placeholder="ops@company.com, engineering@company.com">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button onclick="executeAllTasks()" class="btn-primary" style="flex: 2; padding: 1rem;">
+                        🚀 Fire All Tasks
+                    </button>
+                    <button class="btn-secondary" style="flex: 1;" onclick="resetForm()">
+                        🧹 Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="card" style="min-height: 400px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>📈 Recent Orchestrations</h2>
+                    <button class="btn btn-secondary" onclick="loadHistory()">🔄 Sync Logs</button>
+                </div>
+                <div id="history-list" class="history-container">
+                    <p class="loading">Fetching execution logs...</p>
+                </div>
+                <div
+                    style="margin-top: 2rem; padding: 1rem; background: rgba(59, 130, 246, 0.05); border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.1);">
+                    <p style="color: var(--text-secondary); font-size: 0.85rem; text-align: center;">
+                        💡 Full audit trails and scheduled jobs are available in the <a href="/"
+                            style="color: var(--accent-blue); font-weight: 600;">Main Control Plane</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for Execution Details -->
+        <div id="details-modal" class="modal">
+            <div class="modal-content" style="max-width: 800px; width: 90%;">
+                <div class="modal-header">
+                    <h3 id="modal-title">Orchestration Analysis</h3>
+                    <button onclick="closeModal()"
+                        style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.5rem;">✕</button>
+                </div>
+                <div id="modal-body" class="modal-body">
+                    <!-- Dynamic content -->
+                </div>
+                <div style="padding: 1.5rem 2rem; border-top: 1px solid var(--border-color); text-align: right;">
+                    <button class="btn-secondary" onclick="closeModal()">Close Analysis</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let servers = {};
+
+        // History Management
+        let historyPolling;
+
+        async function loadHistory() {
+            try {
+                const res = await fetch('/api/runs?dag_id=adhoc_multi_server&limit=10');
+                if (!res.ok) throw new Error('Failed to fetch history');
+                const runs = await res.json();
+
+                const container = document.getElementById('history-list');
+                if (!container) return;
+
+                if (runs.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 3rem; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed var(--border-color);">No orchestration cycles detected in the logs.</p>';
+                    return;
+                }
+
+                container.innerHTML = runs.map(run => `
+                    <div class="history-item">
+                        <div style="display: flex; align-items: center; gap: 1.25rem;">
+                            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                ${run.state === 'success' ? '✅' : run.state === 'failed' ? '❌' : '⏳'}
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; font-family: 'Outfit', sans-serif;">${run.run_id}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">
+                                    📅 ${new Date(run.execution_date).toLocaleString()}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1.5rem;">
+                            <span class="status-badge status-${run.state}">${run.state}</span>
+                            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="viewDetails('${run.run_id}')">View Analysis</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('History error:', err);
+                const container = document.getElementById('history-list');
+                if (container) container.innerHTML = '<div class="alert alert-error">Failed to synchronize execution logs.</div>';
+            }
+        }
+
+        async function viewDetails(runId) {
+            const modal = document.getElementById('details-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            title.innerText = `Execution Results: ${runId}`;
+            body.innerHTML = '<p class="loading">Loading execution results...</p>';
+            modal.style.display = 'flex';
+
+            try {
+                const res = await fetch(`/api/runs/${runId}/tasks`);
+                const tasks = await res.json();
+
+                if (!tasks || tasks.length === 0) {
+                    body.innerHTML = '<p style="color: var(--text-secondary);">No tasks found for this execution.</p>';
+                    return;
+                }
+
+                // Fetch XCom results for each task to show actual command outputs
+                let resultsHTML = '<div style="display: flex; flex-direction: column; gap: 1rem;">';
+
+                for (const task of tasks) {
+                    const statusColor = task.state === 'success' ? 'var(--accent-emerald)' :
+                        task.state === 'failed' ? 'var(--accent-red)' :
+                            'var(--accent-blue)';
+
+                    resultsHTML += `
+                        <div class="task-list-item" style="border-left: 4px solid ${statusColor};">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                                        📡 ${task.task_id.replace('execute_on_', 'Server: ')}
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                                        🌐 ${task.hostname || 'N/A'}
+                                    </div>
+                                    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                                        <span class="status-badge status-${task.state}">${task.state}</span>
+                                        ${task.start_date ? `<span style="font-size: 0.75rem; color: var(--text-secondary);">Started: ${new Date(task.start_date).toLocaleString()}</span>` : ''}
+                                        ${task.duration_seconds ? `<span style="font-size: 0.75rem; color: var(--text-secondary);">Duration: ${task.duration_seconds}s</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                    `;
+
+                    // Try to fetch command results from XCom
+                    try {
+                        const xcomRes = await fetch(`/api/tasks/${task.id}/xcom?key=ssh_results`);
+                        if (xcomRes.ok) {
+                            const xcomData = await xcomRes.json();
+                            if (xcomData && xcomData.value) {
+                                resultsHTML += `
+                                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                                        <h4 style="margin: 0 0 0.75rem 0; font-size: 0.9rem; color: var(--text-primary);">Command Execution Results:</h4>
+                                `;
+
+                                const results = Array.isArray(xcomData.value) ? xcomData.value : [xcomData.value];
+                                results.forEach((result, idx) => {
+                                    const cmdSuccess = result.success ? '✅' : '❌';
+                                    resultsHTML += `
+                                        <div style="margin-bottom: 1rem; padding: 0.75rem; background: rgba(255,255,255,0.03); border-radius: 6px;">
+                                            <div style="font-weight: 600; margin-bottom: 0.5rem;">
+                                                ${cmdSuccess} Command: <code style="font-size: 0.85rem;">${result.command || 'N/A'}</code>
+                                            </div>
+                                            <div style="font-size: 0.8rem; margin-bottom: 0.5rem;">Exit Code: ${result.exit_code}</div>
+                                            ${result.output ? `
+                                                <details style="margin-top: 0.5rem;">
+                                                    <summary style="cursor: pointer; color: var(--accent-blue); font-size: 0.85rem;">View Output</summary>
+                                                    <pre style="margin-top: 0.5rem; padding: 0.75rem; background: #000; border-radius: 4px; font-size: 0.75rem; max-height: 200px; overflow-y: auto;">${result.output}</pre>
+                                                </details>
+                                            ` : '<div style="font-size: 0.8rem; color: var(--text-secondary);">No output</div>'}
+                                            ${result.error ? `<div style="margin-top: 0.5rem; color: var(--accent-red); font-size: 0.8rem;">Error: ${result.error}</div>` : ''}
+                                        </div>
+                                    `;
+                                });
+                                resultsHTML += '</div>';
+                            }
+                        }
+                    } catch (xcomErr) {
+                        console.log(`No XCom results for task ${task.id}`);
+                    }
+
+                    // Add terminal logs viewer
+                    resultsHTML += `
+                        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+                            <button onclick="viewTerminalLogs('${task.id}')"
+                                    style="background: var(--accent-blue); color: white; padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                                📋 View Terminal Logs
+                            </button>
+                            <div id="logs-${task.id}" style="display: none; margin-top: 0.75rem;">
+                                <h5 style="margin: 0 0 0.5rem 0; font-size: 0.9rem;">Terminal Logs:</h5>
+                                <pre style="background: #000; color: #0f0; padding: 1rem; border-radius: 6px; max-height: 400px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.75rem;"></pre>
+                            </div>
+                            <a href="/?task_id=${task.id}" target="_blank" style="color: var(--accent-blue); font-size: 0.85rem; text-decoration: none; display: inline-block; margin-top: 0.5rem;">
+                                📄 View Full Logs in Dashboard →
+                            </a>
+                        </div>
+                    </div>
+                    `;
+                }
+
+                resultsHTML += '</div>';
+                body.innerHTML = resultsHTML;
+
+            } catch (err) {
+                body.innerHTML = '<p style="color: var(--accent-red);">Error loading execution results. Please try again.</p>';
+                console.error('Error loading details:', err);
+            }
+        }
+
+
+        async function viewTerminalLogs(taskId) {
+            const container = document.getElementById(`logs-${taskId}`);
+            const pre = container.querySelector('pre');
+
+            if (container.style.display === 'block') {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            pre.textContent = 'Loading logs...';
+
+            try {
+                const res = await fetch(`/api/tasks/${taskId}/logs`);
+                const data = await res.json();
+
+                if (data.logs && data.logs.length > 0) {
+                    pre.textContent = data.logs.map(l =>
+                        `[${new Date(l.timestamp).toLocaleTimeString()}] [${l.level}] ${l.message}`
+                    ).join('\n');
+                } else {
+                    pre.textContent = 'No logs available for this task.';
+                }
+            } catch (err) {
+                pre.textContent = `Error loading logs: ${err.message}`;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('details-modal').style.display = 'none';
+        }
+
+        // Close modal on outside click
+        window.onclick = function (event) {
+            const modal = document.getElementById('details-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Tab Management
+        function showTab(tabName, event = null) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            // Map UI tab names to element IDs
+            const tabMap = {
+                'servers': 'infrastructure',
+                'execute': 'execute',
+                'history': 'history'
+            };
+
+            const targetId = tabMap[tabName] || tabName;
+
+            // Set active tab
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            const targetContent = document.getElementById(targetId + '-tab');
+            if (targetContent) targetContent.classList.add('active');
+
+            if (tabName === 'history') {
+                loadHistory();
+                if (!historyPolling) {
+                    historyPolling = setInterval(loadHistory, 5000);
+                }
+            } else {
+                if (historyPolling) {
+                    clearInterval(historyPolling);
+                    historyPolling = null;
+                }
+            }
+
+            if (tabName === 'execute') {
+                loadServerCheckboxes();
+            }
+        }
+
+        // Load servers
+        async function loadServers() {
+            try {
+                const res = await fetch('/api/servers');
+                const data = await res.json();
+                servers = data.servers || {};
+                renderServers();
+            } catch (err) {
+                console.error('Error loading servers:', err);
+            }
+        }
+
+        // Render servers list
+        function renderServers() {
+            const container = document.getElementById('serversList');
+
+            if (Object.keys(servers).length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 3rem; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed var(--border-color);">No servers registered in the inventory yet.</p>';
+                return;
+            }
+
+            let html = '';
+            for (const [name, config] of Object.entries(servers)) {
+                html += `
+                    <div class="server-item" style="display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <h4>${name}</h4>
+                            <div style="margin: 0.75rem 0; display: flex; flex-direction: column; gap: 0.35rem;">
+                                <p>🌐 <span style="font-family: monospace; color: var(--text-primary);">${config.hostname}:${config.port}</span></p>
+                                <p>👤 <span style="color: var(--text-primary);">${config.username}</span></p>
+                                <p>🔑 <span style="font-size: 0.8rem; padding: 0.15rem 0.4rem; background: rgba(255,255,255,0.05); border-radius: 4px;">${config.ssh_key_path ? 'Public Key' : 'Credentials'}</span></p>
+                            </div>
+                            ${config.description ? `<p style="font-size: 0.8rem; font-style: italic; opacity: 0.7; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.5rem; margin-top: 0.5rem;">${config.description}</p>` : ''}
+                        </div>
+                        <div style="margin-top: 1.25rem; text-align: right;">
+                            <button class="btn-secondary" style="background: rgba(239, 68, 68, 0.1); color: #fca5a5; border-color: rgba(239, 68, 68, 0.2); padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="deleteServer('${name}')">🗑️ Remove</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Add server form submit
+        document.getElementById('addServerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const serverData = {
+                name: document.getElementById('serverName').value,
+                hostname: document.getElementById('serverHost').value,
+                username: document.getElementById('serverUser').value,
+                port: parseInt(document.getElementById('serverPort').value),
+                description: document.getElementById('serverDesc').value,
+                tags: []
+            };
+
+            const keyPath = document.getElementById('serverKey').value;
+            const password = document.getElementById('serverPassword').value;
+
+            if (keyPath) {
+                serverData.ssh_key_path = keyPath;
+            } else if (password) {
+                serverData.password = password;
+            }
+
+            try {
+                const res = await fetch('/api/servers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(serverData)
+                });
+
+                if (res.ok) {
+                    alert('✓ Server added successfully!');
+                    document.getElementById('addServerForm').reset();
+                    loadServers();
+                } else {
+                    const error = await res.json();
+                    alert('✗ Error: ' + error.detail);
+                }
+            } catch (err) {
+                alert('✗ Error adding server: ' + err.message);
+            }
+        });
+
+        // Delete server
+        async function deleteServer(name) {
+            if (!confirm(`Delete server "${name}"?`)) return;
+
+            try {
+                const res = await fetch(`/api/servers/${name}`, { method: 'DELETE' });
+
+                if (res.ok) {
+                    alert('✓ Server deleted!');
+                    loadServers();
+                } else {
+                    alert('✗ Error deleting server');
+                }
+            } catch (err) {
+                alert('✗ Error: ' + err.message);
+            }
+        }
+
+        // Load server checkboxes
+        function loadServerCheckboxes() {
+            const container = document.getElementById('serverCheckboxes');
+
+            if (Object.keys(servers).length === 0) {
+                container.innerHTML = '<p style="color: #8b949e;">No servers configured. Go to Servers tab to add servers.</p>';
+                return;
+            }
+
+            let html = '';
+            for (const [name, config] of Object.entries(servers)) {
+                html += `
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="srv_${name}" value="${name}">
+                        <label for="srv_${name}">${name} (${config.hostname})</label>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Toggle section visibility
+        function toggleSection(type) {
+            let id = 'enable' + type.charAt(0).toUpperCase() + type.slice(1);
+
+            const checkbox = document.getElementById(id);
+            const section = document.getElementById(type + '-section');
+            if (checkbox && checkbox.checked) {
+                section.classList.remove('disabled');
+            } else if (section) {
+                section.classList.add('disabled');
+            }
+        }
+
+        // Toggle Python method
+        function togglePythonMethod() {
+            const method = document.getElementById('pythonMethod').value;
+            document.getElementById('python-remote').style.display = method === 'remote' ? 'block' : 'none';
+            document.getElementById('python-local').style.display = method === 'local' ? 'block' : 'none';
+            document.getElementById('python-orchestrator').style.display = method === 'orchestrator' ? 'block' : 'none';
+        }
+
+        // Execute all enabled tasks
+        async function executeAllTasks() {
+            const selectedServers = [];
+            document.querySelectorAll('#serverCheckboxes input:checked').forEach(cb => {
+                selectedServers.push(cb.value);
+            });
+
+            if (selectedServers.length === 0) {
+                alert('Please select at least one server');
+                return;
+            }
+
+            const enableCommands = document.getElementById('enableCommands').checked;
+            const enablePython = document.getElementById('enablePython').checked;
+
+            if (!enableCommands && !enablePython) {
+                alert('Please enable at least one execution type');
+                return;
+            }
+
+            const sendEmail = document.getElementById('sendEmail').checked;
+            const emailRecipients = document.getElementById('emailRecipients').value.split(',').map(e => e.trim()).filter(e => e);
+
+            let tasks = [];
+
+            // Build Linux Commands task
+            if (enableCommands) {
+                const commandsText = document.getElementById('commands').value.trim();
+                if (commandsText) {
+                    tasks.push({
+                        type: 'commands',
+                        data: {
+                            commands: commandsText.split('\n').filter(cmd => cmd.trim())
+                        }
+                    });
+                } else {
+                    // Auto-skip if commands are cleared - don't block execution of other tasks
+                    console.log('Shell Execution is enabled but no commands entered - skipping commands execution');
+                    document.getElementById('enableCommands').checked = false;
+                }
+            }
+
+
+            // Build Python task
+            if (enablePython) {
+                const method = document.getElementById('pythonMethod').value;
+                let pythonData = {};
+
+                if (method === 'remote') {
+                    const scriptPath = document.getElementById('pythonScriptPath').value.trim();
+                    if (scriptPath) {
+                        pythonData = {
+                            python_script_path: scriptPath,
+                            python_interpreter: document.getElementById('pythonInterpreter').value.trim() || 'python3',
+                            working_directory: document.getElementById('pythonWorkDir').value.trim(),
+                            script_args: document.getElementById('pythonArgs').value.trim()
+                        };
+                    } else {
+                        alert('Python is enabled but no script path entered. Please add script path or uncheck the option.');
+                        return;
+                    }
+                } else if (method === 'orchestrator') {
+                    const scriptPath = document.getElementById('pythonOrchestratorPath').value.trim();
+                    if (scriptPath) {
+                        pythonData = {
+                            method: 'orchestrator',
+                            python_script_path: scriptPath
+                        };
+                    } else {
+                        alert('Python is enabled but no Orchestrator script path entered.');
+                        return;
+                    }
+                } else {
+                    const scriptContent = document.getElementById('pythonScriptContent').value.trim();
+                    if (scriptContent) {
+                        pythonData = {
+                            python_script_content: scriptContent,
+                            remote_dest_path: document.getElementById('pythonDestPath').value.trim() || '/tmp/uploaded_script.py'
+                        };
+                    } else {
+                        alert('Python is enabled but no script content entered. Please add script content or uncheck the option.');
+                        return;
+                    }
+                }
+
+                tasks.push({
+                    type: 'python',
+                    data: pythonData
+                });
+            }
+
+            const payload = {
+                server_names: selectedServers,
+                tasks: tasks,
+                send_email: sendEmail,
+                email_recipients: emailRecipients.length > 0 ? emailRecipients : null
+            };
+
+            try {
+                const res = await fetch('/api/execute-commands', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    const result = await res.json();
+                    alert('🚀 Orchestration cycle initiated successfully!\nRun ID: ' + result.run_id);
+                    showTab('history');
+                } else {
+                    const error = await res.json();
+                    alert('❌ Orchestration failed: ' + (error.detail || 'Unknown error'));
+                }
+            } catch (err) {
+                alert('❌ Network Error: ' + err.message);
+            }
+        }
+
+        function resetForm() {
+            if (!confirm('Clear all Command Center inputs?')) return;
+            document.getElementById('commands').value = '';
+            document.getElementById('pythonScriptPath').value = '';
+            document.getElementById('pythonScriptContent').value = '';
+            document.getElementById('enableCommands').checked = true;
+            document.getElementById('enablePython').checked = false;
+            toggleSection('commands');
+            toggleSection('python');
+        }
+        // Load on page load
+        window.onload = () => {
+            loadServers();
+        };
+    </script>
+</body>
+
+</html>

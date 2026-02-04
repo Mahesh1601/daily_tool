@@ -1,0 +1,5 @@
+Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937)
+Maven home: C:\Daily_Mail_Automation\maven
+Java version: 11.0.29, vendor: Microsoft, runtime: C:\Program Files\Microsoft\jdk-11.0.29.7-hotspot
+Default locale: en_IN, platform encoding: Cp1252
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
